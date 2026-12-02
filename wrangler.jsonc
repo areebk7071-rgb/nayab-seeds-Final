@@ -14,6 +14,14 @@
       "service": "nayab-seeds"
     }
   ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "nayab-seeds-db",
+      "database_id": "REPLACE_WITH_REAL_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
   "observability": {
     "enabled": true
   }

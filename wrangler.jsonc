@@ -18,7 +18,7 @@
     {
       "binding": "DB",
       "database_name": "nayab-seeds-db",
-      "database_id": "REPLACE_WITH_REAL_DATABASE_ID",
+      "database_id": "0729ecf0-8918-417a-ad5f-0cf2763544ad",
       "migrations_dir": "migrations"
     }
   ],

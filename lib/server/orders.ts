@@ -101,12 +101,13 @@ export async function createOrder(db: D1Database, input: CreateOrderInput): Prom
   }
 
   const zone = await db
-    .prepare("SELECT fee_pkr FROM shipping_zones WHERE id = ?1 AND is_active = 1")
+    .prepare("SELECT fee_pkr, free_shipping_over_pkr FROM shipping_zones WHERE id = ?1 AND is_active = 1")
     .bind(input.shippingZoneId)
-    .first<{ fee_pkr: number }>();
+    .first<{ fee_pkr: number; free_shipping_over_pkr: number | null }>();
   if (!zone) return { ok: false, error: "invalid_shipping_zone" };
 
-  const shipping = zone.fee_pkr;
+  const freeOver = zone.free_shipping_over_pkr;
+  const shipping = freeOver != null && subtotal >= freeOver ? 0 : zone.fee_pkr;
   const total = subtotal + shipping;
 
   for (let attempt = 0; attempt < 3; attempt++) {

@@ -21,3 +21,25 @@ export function validEmail(v: unknown): string | null {
   const t = v.trim();
   return t.length <= 200 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t) ? t : null;
 }
+
+// Like cleanText but keeps line breaks and tabs (for descriptions).
+export function cleanMultiline(v: unknown, max: number): string | null {
+  if (typeof v !== "string") return null;
+  const t = v.replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, " ").trim();
+  return t.length === 0 || t.length > max ? null : t;
+}
+
+export function intInRange(v: unknown, min: number, max: number): number | null {
+  return typeof v === "number" && Number.isInteger(v) && v >= min && v <= max ? v : null;
+}
+
+// Image links must be plain https URLs (blocks javascript:, data:, http:).
+export function httpsUrl(v: unknown, max = 500): string | null {
+  if (typeof v !== "string" || v.length > max) return null;
+  try {
+    const u = new URL(v.trim());
+    return u.protocol === "https:" ? u.toString() : null;
+  } catch {
+    return null;
+  }
+}

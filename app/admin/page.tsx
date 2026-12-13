@@ -1,140 +1,87 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { supabase, Order, OrderStatus } from "@/lib/supabase";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { api, explain, money, STATUS_LABEL, METHOD_LABEL } from "@/lib/adminUi";
+import { Card, Notice } from "@/components/admin/ui";
 
-const STATUS_OPTIONS: OrderStatus[] = [
-  "pending",
-  "packed",
-  "shipped",
-  "delivered",
-  "cancelled",
-];
+type Summary = {
+  counts: Record<string, number>;
+  today: { orders: number; value_pkr: number };
+  lowStock: { id: string; name: string; available: number; low_stock_threshold: number }[];
+  awaiting: { id: string; order_number: string; customer_name: string; city: string; total_pkr: number; payment_method: string }[];
+};
 
-export default function AdminDashboard() {
-  const [orders, setOrders] = useState<Order[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [checkingAuth, setCheckingAuth] = useState(true);
-  const router = useRouter();
-
+export default function AdminOverview() {
+  const [s, setS] = useState<Summary | null>(null);
+  const [error, setError] = useState<string | null>(null);
   useEffect(() => {
-    // Redirect to login if there's no active admin session.
-    // RLS on the `orders` table also blocks reads for logged-out visitors,
-    // so this is a UX check on top of a real security rule, not the only one.
-    supabase.auth.getSession().then(({ data }) => {
-      if (!data.session) {
-        router.push("/admin/login");
-      } else {
-        setCheckingAuth(false);
-        fetchOrders();
-      }
-    });
-  }, [router]);
+    api<Summary>("/api/admin/summary").then((r) => (r.ok ? setS(r.data) : setError(explain(r.error))));
+  }, []);
 
-  async function fetchOrders() {
-    setLoading(true);
-    const { data, error } = await supabase
-      .from("orders")
-      .select("*")
-      .order("created_at", { ascending: false });
+  if (error) return <Notice kind="error">{error}</Notice>;
+  if (!s) return <p className="text-soil/60">Loading…</p>;
 
-    if (!error && data) setOrders(data);
-    setLoading(false);
-  }
-
-  async function updateStatus(orderId: string, status: OrderStatus) {
-    setOrders((prev) =>
-      prev.map((o) => (o.id === orderId ? { ...o, status } : o))
-    );
-    await supabase.from("orders").update({ status }).eq("id", orderId);
-  }
-
-  async function handleSignOut() {
-    await supabase.auth.signOut();
-    router.push("/admin/login");
-  }
-
-  if (checkingAuth) return null;
-
-  const todayTotal = orders
-    .filter(
-      (o) =>
-        new Date(o.created_at).toDateString() === new Date().toDateString()
-    )
-    .reduce((sum, o) => sum + Number(o.total), 0);
+  const open = ["confirmed", "processing", "shipped"].reduce((n, k) => n + (s.counts[k] ?? 0), 0);
+  const tiles: [string, string][] = [
+    ["Waiting for your confirmation", String(s.counts.pending_confirmation ?? 0)],
+    ["Confirmed, not yet delivered", String(open)],
+    ["Orders today", String(s.today.orders)],
+    ["Value of today's orders", money(s.today.value_pkr)],
+  ];
 
   return (
-    <div className="px-6 py-10 max-w-5xl mx-auto">
-      <div className="flex justify-between items-center mb-8">
-        <h1 className="font-display text-3xl text-soil">Orders</h1>
-        <button
-          onClick={handleSignOut}
-          className="text-sm text-soil/60 hover:text-soil"
-        >
-          Sign out
-        </button>
+    <div className="space-y-6">
+      <h1 className="font-display text-3xl text-soil">Overview</h1>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {tiles.map(([label, value]) => (
+          <div key={label} className="rounded border border-soil/10 bg-white/50 p-4">
+            <p className="text-sm text-soil/60">{label}</p>
+            <p className="mt-1 text-2xl text-soil">{value}</p>
+          </div>
+        ))}
       </div>
 
-      <div className="flex gap-6 mb-8 text-sm">
-        <div className="bg-cream border border-soil/10 rounded px-4 py-3">
-          <p className="text-soil/50">Orders</p>
-          <p className="text-xl text-soil">{orders.length}</p>
-        </div>
-        <div className="bg-cream border border-soil/10 rounded px-4 py-3">
-          <p className="text-soil/50">Today's revenue</p>
-          <p className="text-xl text-soil">Rs {todayTotal}</p>
-        </div>
-      </div>
+      <Card title="Orders waiting for confirmation">
+        {s.awaiting.length === 0 ? (
+          <p className="text-soil/60 text-sm">Nothing waiting.</p>
+        ) : (
+          <ul className="divide-y divide-soil/10">
+            {s.awaiting.map((o) => (
+              <li key={o.id}>
+                <Link href={`/admin/orders/${o.id}`} className="flex flex-wrap items-center justify-between gap-2 py-3 hover:text-leaf">
+                  <span>
+                    <strong>{o.order_number}</strong> — {o.customer_name}, {o.city}
+                  </span>
+                  <span className="text-sm text-soil/70">
+                    {money(o.total_pkr)} · {METHOD_LABEL[o.payment_method]}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
 
-      {loading ? (
-        <p className="text-soil/60">Loading orders...</p>
-      ) : orders.length === 0 ? (
-        <p className="text-soil/60">No orders yet.</p>
-      ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="text-left text-soil/50 border-b border-soil/10">
-                <th className="py-2 pr-4">Customer</th>
-                <th className="py-2 pr-4">Phone</th>
-                <th className="py-2 pr-4">Total</th>
-                <th className="py-2 pr-4">Payment</th>
-                <th className="py-2 pr-4">Placed</th>
-                <th className="py-2 pr-4">Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {orders.map((order) => (
-                <tr key={order.id} className="border-b border-soil/5">
-                  <td className="py-3 pr-4">{order.customer_name}</td>
-                  <td className="py-3 pr-4">{order.customer_phone}</td>
-                  <td className="py-3 pr-4">Rs {order.total}</td>
-                  <td className="py-3 pr-4">{order.payment_method}</td>
-                  <td className="py-3 pr-4">
-                    {new Date(order.created_at).toLocaleString()}
-                  </td>
-                  <td className="py-3 pr-4">
-                    <select
-                      value={order.status}
-                      onChange={(e) =>
-                        updateStatus(order.id, e.target.value as OrderStatus)
-                      }
-                      className="border border-soil/20 rounded px-2 py-1"
-                    >
-                      {STATUS_OPTIONS.map((s) => (
-                        <option key={s} value={s}>
-                          {s}
-                        </option>
-                      ))}
-                    </select>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+      <Card title="Running low">
+        {s.lowStock.length === 0 ? (
+          <p className="text-soil/60 text-sm">All active products have enough stock.</p>
+        ) : (
+          <ul className="divide-y divide-soil/10 text-sm">
+            {s.lowStock.map((p) => (
+              <li key={p.id} className="flex justify-between py-2">
+                <Link href="/admin/products" className="hover:text-leaf">{p.name}</Link>
+                <span className={p.available <= 0 ? "text-red-700" : "text-clay"}>
+                  {p.available <= 0 ? "Sold out" : `${p.available} available`}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+      <p className="text-xs text-soil/50">
+        Status names: {Object.values(STATUS_LABEL).join(", ")}.
+      </p>
     </div>
   );
 }

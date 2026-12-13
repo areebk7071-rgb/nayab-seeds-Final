@@ -1,16 +1,25 @@
 "use client";
 
 import { createContext, useContext, useState, ReactNode } from "react";
-import { Product } from "@/lib/supabase";
+
+// What the cart needs to know about a product. Prices here are only for
+// display: the server recalculates every price and stock check at checkout.
+export type CartProduct = {
+  id: string;
+  name: string;
+  price: number;
+  image_url: string | null;
+  available: number;
+};
 
 type CartLine = {
-  product: Product;
+  product: CartProduct;
   quantity: number;
 };
 
 type CartContextType = {
   lines: CartLine[];
-  addToCart: (product: Product, quantity?: number) => void;
+  addToCart: (product: CartProduct, quantity?: number) => void;
   removeFromCart: (productId: string) => void;
   clearCart: () => void;
   total: number;
@@ -21,17 +30,20 @@ const CartContext = createContext<CartContextType | null>(null);
 export function CartProvider({ children }: { children: ReactNode }) {
   const [lines, setLines] = useState<CartLine[]>([]);
 
-  function addToCart(product: Product, quantity = 1) {
+  function addToCart(product: CartProduct, quantity = 1) {
+    // Never let the cart hold more than is available to buy.
+    const cap = Math.max(product.available, 0);
     setLines((prev) => {
       const existing = prev.find((l) => l.product.id === product.id);
       if (existing) {
         return prev.map((l) =>
           l.product.id === product.id
-            ? { ...l, quantity: l.quantity + quantity }
+            ? { ...l, product, quantity: Math.min(l.quantity + quantity, cap) }
             : l
         );
       }
-      return [...prev, { product, quantity }];
+      if (cap <= 0) return prev;
+      return [...prev, { product, quantity: Math.min(quantity, cap) }];
     });
   }
 

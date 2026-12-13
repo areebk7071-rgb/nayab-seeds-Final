@@ -2,67 +2,21 @@
 
 import { useState } from "react";
 import { useCart } from "@/context/CartContext";
-import { supabase } from "@/lib/supabase";
-import { useRouter } from "next/navigation";
 
 export default function CheckoutPage() {
-  const { lines, total, removeFromCart, clearCart } = useCart();
-  const router = useRouter();
-
+  const { lines, total, removeFromCart } = useCart();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("cod");
-  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Phase 3: checkout is paused on the new build. The old code wrote orders
+  // straight from the browser to the old database, which is being replaced.
+  // Phase 4 turns this back on using the safe server-side order API.
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (lines.length === 0) return;
-    setSubmitting(true);
-    setError(null);
-
-    // 1. Create the order
-    const { data: order, error: orderError } = await supabase
-      .from("orders")
-      .insert({
-        customer_name: name,
-        customer_phone: phone,
-        customer_address: address,
-        payment_method: paymentMethod,
-        total,
-        status: "pending",
-      })
-      .select()
-      .single();
-
-    if (orderError || !order) {
-      setError("Couldn't place the order. Please try again.");
-      setSubmitting(false);
-      return;
-    }
-
-    // 2. Create the order items, linked to that order
-    const itemsPayload = lines.map((line) => ({
-      order_id: order.id,
-      product_id: line.product.id,
-      product_name: line.product.name,
-      unit_price: line.product.price,
-      quantity: line.quantity,
-    }));
-
-    const { error: itemsError } = await supabase
-      .from("order_items")
-      .insert(itemsPayload);
-
-    if (itemsError) {
-      setError("Order created, but items failed to save. Contact us.");
-      setSubmitting(false);
-      return;
-    }
-
-    clearCart();
-    router.push(`/checkout/success?order=${order.id}`);
+    setError("Online ordering is being upgraded and is not open yet.");
   }
 
   if (lines.length === 0) {
@@ -158,10 +112,10 @@ export default function CheckoutPage() {
 
         <button
           type="submit"
-          disabled={submitting}
+          disabled
           className="w-full bg-leaf text-cream py-3 rounded hover:bg-leaf/90 transition-colors disabled:opacity-50"
         >
-          {submitting ? "Placing order..." : "Place order"}
+          Place order (opening soon)
         </button>
       </form>
     </div>

@@ -105,7 +105,7 @@ export async function updateProduct(db: D1Database, admin: Admin, id: string, p:
 
 export async function listProductsAdmin(db: D1Database) {
   const { results } = await db.prepare(
-    `SELECT p.id, p.name, c.name AS category, p.price_pkr, p.stock_on_hand, p.stock_reserved,
+    `SELECT p.id, p.name, p.description, p.category_id, c.name AS category, p.image_url, p.price_pkr, p.stock_on_hand, p.stock_reserved,
             p.is_active, p.low_stock_threshold,
             (p.stock_on_hand - p.stock_reserved) <= p.low_stock_threshold AS low_stock
        FROM products p LEFT JOIN categories c ON c.id = p.category_id ORDER BY p.created_at DESC LIMIT 500`

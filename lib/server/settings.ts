@@ -43,6 +43,15 @@ export async function getPublicSettings(db: D1Database): Promise<PublicSettings>
   };
 }
 
+// Raw values for the admin form (placeholders included), so the owner can see
+// exactly what is saved.
+export async function getAdminSettings(db: D1Database): Promise<Record<SettingKey, string>> {
+  const s = await readAll(db);
+  const out = {} as Record<SettingKey, string>;
+  for (const k of SETTING_KEYS) out[k] = s[k] ?? "";
+  return out;
+}
+
 function clean(key: SettingKey, v: string): string | null {
   switch (key) {
     case "turnstile_site_key": return /^[A-Za-z0-9_-]{8,100}$/.test(v) ? v : null;

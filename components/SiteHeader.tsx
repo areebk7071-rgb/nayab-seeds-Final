@@ -78,6 +78,9 @@ export default function SiteHeader() {
           <Link href="/#shop" className="hover:text-leaf">
             Shop
           </Link>
+          <Link href="/track" className="hover:text-leaf">
+            Track order
+          </Link>
           <Link
             href="/checkout"
             className="flex items-center gap-2 hover:text-leaf"

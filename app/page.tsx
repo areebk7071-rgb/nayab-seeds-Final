@@ -1,22 +1,18 @@
 import Link from "next/link";
-import { supabase, Product } from "@/lib/supabase";
+import { listCatalog, type CatalogProduct } from "@/lib/server/catalog";
+import { getEnv } from "@/lib/server/context";
 import { whatsappLink } from "@/lib/site";
 
 // Always fetch fresh products so the shop never shows a stale, empty page.
 export const dynamic = "force-dynamic";
 
-async function getProducts(): Promise<Product[]> {
-  const { data, error } = await supabase
-    .from("products")
-    .select("*")
-    .eq("is_active", true)
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    console.error("Error loading products:", error.message);
+async function getProducts(): Promise<CatalogProduct[]> {
+  try {
+    return await listCatalog(getEnv().DB);
+  } catch (e) {
+    console.error("Error loading products:", (e as Error).message);
     return [];
   }
-  return data ?? [];
 }
 
 type Param = string | string[] | undefined;
@@ -234,10 +230,10 @@ export default async function HomePage({
                 className="group"
               >
                 <div className="mb-3 aspect-square overflow-hidden rounded border border-soil/10 bg-cream">
-                  {product.image_url && (
+                  {product.imageUrl && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
-                      src={product.image_url}
+                      src={product.imageUrl}
                       alt={product.name}
                       className="h-full w-full object-cover motion-safe:transition-transform motion-safe:group-hover:scale-105"
                     />
@@ -246,7 +242,7 @@ export default async function HomePage({
                 <h3 className="font-medium text-soil">{product.name}</h3>
                 <p className="text-clay">
                   Rs {product.price.toLocaleString("en-PK")}
-                  {product.stock <= 0 && (
+                  {!product.inStock && (
                     <span className="ml-2 text-sm text-soil/50">Sold out</span>
                   )}
                 </p>

@@ -19,7 +19,7 @@ export type CreateOrderInput = {
 };
 
 export type CreateOrderResult =
-  | { ok: true; orderNumber: string; duplicate: boolean }
+  | { ok: true; orderNumber: string; duplicate: boolean; totalPkr: number }
   | { ok: false; error: string; detail?: string };
 
 const ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // no 0/O/1/I/L
@@ -76,10 +76,10 @@ export async function createOrder(db: D1Database, input: CreateOrderInput): Prom
 
   // Same submission twice (double click, retry): return the first order.
   const existing = await db
-    .prepare("SELECT order_number FROM orders WHERE submission_key = ?1")
+    .prepare("SELECT order_number, total_pkr FROM orders WHERE submission_key = ?1")
     .bind(key)
-    .first<{ order_number: string }>();
-  if (existing) return { ok: true, orderNumber: existing.order_number, duplicate: true };
+    .first<{ order_number: string; total_pkr: number }>();
+  if (existing) return { ok: true, orderNumber: existing.order_number, duplicate: true, totalPkr: existing.total_pkr };
 
   const ids = [...wanted.keys()];
   const placeholders = ids.map((_, i) => `?${i + 1}`).join(",");
@@ -137,15 +137,15 @@ export async function createOrder(db: D1Database, input: CreateOrderInput): Prom
     }
     try {
       await db.batch(stmts); // one transaction: all of it or none of it
-      return { ok: true, orderNumber, duplicate: false };
+      return { ok: true, orderNumber, duplicate: false, totalPkr: total };
     } catch (e) {
       const msg = String((e as Error)?.message ?? e);
       if (msg.includes("orders.submission_key")) {
         const again = await db
-          .prepare("SELECT order_number FROM orders WHERE submission_key = ?1")
+          .prepare("SELECT order_number, total_pkr FROM orders WHERE submission_key = ?1")
           .bind(key)
-          .first<{ order_number: string }>();
-        if (again) return { ok: true, orderNumber: again.order_number, duplicate: true };
+          .first<{ order_number: string; total_pkr: number }>();
+        if (again) return { ok: true, orderNumber: again.order_number, duplicate: true, totalPkr: again.total_pkr };
       }
       if (msg.includes("orders.order_number")) continue; // astronomically rare; try a new number
       if (msg.includes("price_changed")) return { ok: false, error: "price_changed" };

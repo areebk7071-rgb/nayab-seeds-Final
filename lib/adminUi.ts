@@ -63,5 +63,11 @@ const ERRORS: Record<string, string> = {
   below_reserved_or_zero: "That would take stock below zero or below what is reserved for open orders.",
   nothing_to_update: "Nothing to save.",
   not_found: "That item no longer exists.",
+  invalid_code: "The code must be 3–30 letters, numbers, - or _.",
+  invalid_kind: "Choose percent off or rupees off.",
+  invalid_min_subtotal: "Minimum order must be a whole number of rupees.",
+  invalid_max_uses: "Most times it can be used must be a whole number above zero.",
+  invalid_expiry: "Choose a valid last day.",
+  invalid_status: "That status is not allowed.",
 };
 export const explain = (code: string) => ERRORS[code] ?? `Something went wrong (${code}).`;

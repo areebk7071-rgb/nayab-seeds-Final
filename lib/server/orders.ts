@@ -1,5 +1,6 @@
 import type { D1Database, D1PreparedStatement } from "./d1";
 import { allow } from "./ratelimit";
+import { checkCoupon } from "./coupons";
 import { cleanText, normalizePhone, validEmail } from "./validate";
 
 export type CreateOrderInput = {
@@ -7,6 +8,7 @@ export type CreateOrderInput = {
   items: unknown;
   paymentMethod: unknown;
   shippingZoneId: unknown;
+  couponCode?: unknown;
   customer: {
     name: unknown;
     phone: unknown;
@@ -108,7 +110,20 @@ export async function createOrder(db: D1Database, input: CreateOrderInput): Prom
 
   const freeOver = zone.free_shipping_over_pkr;
   const shipping = freeOver != null && subtotal >= freeOver ? 0 : zone.fee_pkr;
-  const total = subtotal + shipping;
+
+  // The browser only names a coupon; the discount is worked out here and the
+  // database refuses the order if it does not match the coupon rules.
+  let couponCode: string | null = null;
+  let discount = 0;
+  if (typeof input.couponCode === "string" && input.couponCode.trim() !== "") {
+    const cc = await checkCoupon(db, input.couponCode, subtotal);
+    if (!cc.ok) return { ok: false, error: cc.error, detail: cc.minSubtotal !== undefined ? String(cc.minSubtotal) : undefined };
+    couponCode = cc.code;
+    discount = cc.discount;
+  } else if (input.couponCode !== undefined && input.couponCode !== null && typeof input.couponCode !== "string") {
+    return { ok: false, error: "invalid_coupon" };
+  }
+  const total = subtotal + shipping - discount;
 
   for (let attempt = 0; attempt < 3; attempt++) {
     const orderId = crypto.randomUUID();
@@ -118,11 +133,11 @@ export async function createOrder(db: D1Database, input: CreateOrderInput): Prom
         .prepare(
           `INSERT INTO orders (id, order_number, submission_key, payment_method, customer_name, phone, email,
                                address, city, province, notes, shipping_zone_id, subtotal_pkr, shipping_pkr,
-                               discount_pkr, total_pkr)
-           VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,0,?15)`
+                               discount_pkr, total_pkr, coupon_code)
+           VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?17)`
         )
         .bind(orderId, orderNumber, key, input.paymentMethod, name, phone, email, address, city, province,
-              notes, input.shippingZoneId, subtotal, shipping, total),
+              notes, input.shippingZoneId, subtotal, shipping, discount, total, couponCode),
     ];
     for (const [id, qty] of wanted) {
       const p = byId.get(id)!;
@@ -150,6 +165,7 @@ export async function createOrder(db: D1Database, input: CreateOrderInput): Prom
       if (msg.includes("orders.order_number")) continue; // astronomically rare; try a new number
       if (msg.includes("price_changed")) return { ok: false, error: "price_changed" };
       if (msg.includes("product_unavailable")) return { ok: false, error: "product_unavailable" };
+      if (msg.includes("coupon_exhausted") || msg.includes("coupon_invalid")) return { ok: false, error: "invalid_coupon" };
       if (msg.includes("CHECK constraint failed")) return { ok: false, error: "insufficient_stock" };
       return { ok: false, error: "order_failed" };
     }

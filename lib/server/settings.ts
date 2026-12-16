@@ -1,6 +1,6 @@
 import type { D1Database } from "./d1";
 import type { Admin } from "./access";
-import { cleanMultiline, cleanText } from "./validate";
+import { cleanMultiline, cleanText, validEmail } from "./validate";
 
 // Shop details the owner edits without a redeploy. Only these keys exist.
 // Everything in here is shown to customers, so nothing secret belongs here
@@ -12,6 +12,9 @@ export const SETTING_KEYS = [
   "bank_account_title",
   "bank_account_number",
   "bank_instructions",
+  "business_email",
+  "business_address",
+  "return_policy",
 ] as const;
 export type SettingKey = (typeof SETTING_KEYS)[number];
 
@@ -43,6 +46,20 @@ export async function getPublicSettings(db: D1Database): Promise<PublicSettings>
   };
 }
 
+// Details shown on the policy and contact pages. Placeholder values such as
+// "[BUSINESS_EMAIL]" count as not filled in.
+export type ShopInfo = { whatsappNumber: string | null; businessEmail: string | null; businessAddress: string | null; returnPolicy: string | null };
+export async function getShopInfo(db: D1Database): Promise<ShopInfo> {
+  const s = await readAll(db);
+  const wa = real(s.whatsapp_number);
+  return {
+    whatsappNumber: wa && /^\d{8,15}$/.test(wa) ? wa : null,
+    businessEmail: real(s.business_email),
+    businessAddress: real(s.business_address),
+    returnPolicy: real(s.return_policy),
+  };
+}
+
 // Raw values for the admin form (placeholders included), so the owner can see
 // exactly what is saved.
 export async function getAdminSettings(db: D1Database): Promise<Record<SettingKey, string>> {
@@ -57,6 +74,9 @@ function clean(key: SettingKey, v: string): string | null {
     case "turnstile_site_key": return /^[A-Za-z0-9_-]{8,100}$/.test(v) ? v : null;
     case "whatsapp_number": return /^\d{8,15}$/.test(v) ? v : null;
     case "bank_instructions": return cleanMultiline(v, 500);
+    case "business_email": return validEmail(v);
+    case "business_address": return cleanMultiline(v, 300);
+    case "return_policy": return cleanMultiline(v, 3000);
     default: return cleanText(v, 100);
   }
 }

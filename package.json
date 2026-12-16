@@ -14,7 +14,8 @@
     "test:phase2": "node scripts/run-tests.mjs 2",
     "test": "node scripts/run-tests.mjs",
     "test:phase4": "node scripts/run-tests.mjs 4",
-    "test:phase5": "node scripts/run-tests.mjs 5"
+    "test:phase5": "node scripts/run-tests.mjs 5",
+    "test:phase6": "node scripts/run-tests.mjs 6"
   },
   "dependencies": {
     "@opennextjs/cloudflare": "^1.20.18",

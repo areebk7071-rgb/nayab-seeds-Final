@@ -27,6 +27,9 @@ const MESSAGES: Record<string, string> = {
   product_unavailable: "Sorry, one of your items is no longer available. Remove it and try again.",
   price_changed: "A price just changed. Please reload this page and check your cart.",
   rate_limited: "Too many attempts. Please wait a while and try again, or message us on WhatsApp.",
+  invalid_coupon: "That discount code is not valid, has expired, or has been used up. Remove it or try another.",
+  coupon_min_subtotal: "Your items do not reach the minimum amount for that discount code.",
+  rate_limited_coupon: "Too many code attempts. Please wait a while.",
   bot_check_failed: "We couldn't confirm you're not a robot. Please try again.",
 };
 const friendly = (code: string) =>
@@ -60,6 +63,10 @@ export default function CheckoutForm({
   const [resetSignal, setResetSignal] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [couponInput, setCouponInput] = useState("");
+  const [coupon, setCoupon] = useState<{ code: string; discount: number } | null>(null);
+  const [couponMsg, setCouponMsg] = useState<string | null>(null);
+  const [couponBusy, setCouponBusy] = useState(false);
 
   // One key per order attempt: a double click or retry can never create two
   // orders. A new key is made whenever the cart changes.
@@ -67,7 +74,37 @@ export default function CheckoutForm({
   const submissionKey = useRef("");
   useEffect(() => {
     submissionKey.current = crypto.randomUUID();
+    // The discount depends on the items, so it is worked out again after any cart change.
+    setCoupon(null);
+    setCouponMsg(null);
   }, [cartSignature]);
+
+  async function applyCoupon() {
+    if (!couponInput.trim()) return;
+    setCouponBusy(true);
+    setCouponMsg(null);
+    try {
+      const res = await fetch("/api/coupons/validate", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ code: couponInput, items: lines.map((l) => ({ productId: l.product.id, quantity: l.quantity })) }),
+      });
+      const d = (await res.json().catch(() => null)) as
+        | { ok: true; code: string; discount: number }
+        | { ok: false; error: string; minSubtotal?: number }
+        | null;
+      if (d && d.ok) {
+        setCoupon({ code: d.code, discount: d.discount });
+        if (d.discount > 0) submissionKey.current = crypto.randomUUID();
+      } else if (d && d.error === "coupon_min_subtotal") {
+        setCouponMsg(d.minSubtotal ? `Add items to reach ${money(d.minSubtotal)} to use this code.` : friendly("coupon_min_subtotal"));
+      } else if (res.status === 429) setCouponMsg(friendly("rate_limited_coupon"));
+      else setCouponMsg(friendly("invalid_coupon"));
+    } catch {
+      setCouponMsg("Could not check the code. Please try again.");
+    }
+    setCouponBusy(false);
+  }
 
   const zone = zones.find((z) => z.id === zoneId) ?? null;
   const shipping = useMemo(() => {
@@ -75,6 +112,7 @@ export default function CheckoutForm({
     return zone.freeOver != null && subtotal >= zone.freeOver ? 0 : zone.fee;
   }, [zone, subtotal]);
 
+  const discount = coupon?.discount ?? 0;
   const ready = Boolean(turnstileSiteKey) && zones.length > 0;
   const canSubmit = ready && Boolean(zoneId) && Boolean(token) && !submitting;
 
@@ -92,6 +130,7 @@ export default function CheckoutForm({
           items: lines.map((l) => ({ productId: l.product.id, quantity: l.quantity })),
           paymentMethod: payment,
           shippingZoneId: zoneId,
+          couponCode: coupon?.code,
           customer: {
             name,
             phone,
@@ -173,11 +212,43 @@ export default function CheckoutForm({
           <span>Delivery</span>
           <span>{shipping === null ? "Choose a delivery area" : shipping === 0 ? "Free" : money(shipping)}</span>
         </div>
+        {coupon && (
+          <div className="flex justify-between text-soil/80">
+            <span>Discount ({coupon.code})</span>
+            <span>−{money(discount)}</span>
+          </div>
+        )}
         <div className="flex justify-between font-medium">
           <span>Total</span>
-          <span>{shipping === null ? money(subtotal) + " + delivery" : money(subtotal + shipping)}</span>
+          <span>{shipping === null ? money(subtotal - discount) + " + delivery" : money(subtotal - discount + shipping)}</span>
         </div>
         <p className="text-xs text-soil/50">We confirm the final amount when your order is placed.</p>
+
+        <div className="pt-2">
+          <label htmlFor="co-coupon" className={label}>Discount code (optional)</label>
+          <div className="flex gap-2">
+            <input
+              id="co-coupon"
+              value={couponInput}
+              maxLength={30}
+              onChange={(e) => { setCouponInput(e.target.value); setCouponMsg(null); }}
+              onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); applyCoupon(); } }}
+              className={field}
+              autoCapitalize="characters"
+            />
+            {coupon ? (
+              <button type="button" onClick={() => { setCoupon(null); setCouponInput(""); }} className="rounded border border-soil/25 px-4 text-sm text-soil hover:bg-soil/5">
+                Remove
+              </button>
+            ) : (
+              <button type="button" disabled={couponBusy || !couponInput.trim()} onClick={applyCoupon} className="rounded border border-soil/25 px-4 text-sm text-soil hover:bg-soil/5 disabled:opacity-50">
+                {couponBusy ? "Checking…" : "Apply"}
+              </button>
+            )}
+          </div>
+          {couponMsg && <p role="alert" className="mt-1 text-sm text-red-700">{couponMsg}</p>}
+          {coupon && <p role="status" className="mt-1 text-sm text-leaf">Code applied: you save {money(discount)}.</p>}
+        </div>
       </div>
 
       {!ready && (

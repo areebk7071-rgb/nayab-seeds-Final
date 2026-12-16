@@ -25,6 +25,36 @@ export default function SiteFooter() {
                 Cart
               </Link>
             </li>
+            <li>
+              <Link href="/track" className="hover:text-husk">
+                Track order
+              </Link>
+            </li>
+            <li>
+              <Link href="/shipping" className="hover:text-husk">
+                Shipping and delivery
+              </Link>
+            </li>
+            <li>
+              <Link href="/returns" className="hover:text-husk">
+                Returns and refunds
+              </Link>
+            </li>
+            <li>
+              <Link href="/privacy" className="hover:text-husk">
+                Privacy
+              </Link>
+            </li>
+            <li>
+              <Link href="/terms" className="hover:text-husk">
+                How ordering works
+              </Link>
+            </li>
+            <li>
+              <Link href="/contact" className="hover:text-husk">
+                Contact
+              </Link>
+            </li>
           </ul>
         </div>
 

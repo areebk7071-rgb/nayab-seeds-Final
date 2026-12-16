@@ -9,6 +9,7 @@ type Summary = {
   counts: Record<string, number>;
   today: { orders: number; value_pkr: number };
   lowStock: { id: string; name: string; available: number; low_stock_threshold: number }[];
+  pendingReviews: number;
   awaiting: { id: string; order_number: string; customer_name: string; city: string; total_pkr: number; payment_method: string }[];
 };
 
@@ -26,6 +27,7 @@ export default function AdminOverview() {
   const tiles: [string, string][] = [
     ["Waiting for your confirmation", String(s.counts.pending_confirmation ?? 0)],
     ["Confirmed, not yet delivered", String(open)],
+    ["Reviews waiting", String(s.pendingReviews ?? 0)],
     ["Orders today", String(s.today.orders)],
     ["Value of today's orders", money(s.today.value_pkr)],
   ];
@@ -33,7 +35,7 @@ export default function AdminOverview() {
   return (
     <div className="space-y-6">
       <h1 className="font-display text-3xl text-soil">Overview</h1>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
         {tiles.map(([label, value]) => (
           <div key={label} className="rounded border border-soil/10 bg-white/50 p-4">
             <p className="text-sm text-soil/60">{label}</p>

@@ -6,12 +6,16 @@ import { btnPlain, btnPrimary, Card, input, Labeled, Notice } from "@/components
 
 type Zone = { id: string; name: string; fee_pkr: number; free_shipping_over_pkr: number | null; delivery_estimate: string | null; is_active: number };
 type Cat = { id: string; name: string; sort_order: number };
+const LONG = new Set(["return_policy", "business_address", "bank_instructions"]);
 const FIELDS: [string, string, string?][] = [
   ["whatsapp_number", "WhatsApp number", "Digits only, with country code, like 923001234567"],
   ["bank_name", "Bank name"],
   ["bank_account_title", "Account title"],
   ["bank_account_number", "Account number / IBAN"],
   ["bank_instructions", "Extra payment instructions (optional)"],
+  ["business_email", "Business email", "Shown on the Contact and Privacy pages"],
+  ["business_address", "Business address", "Shown on the Contact page"],
+  ["return_policy", "Return and refund policy", "Your own wording. Shown on the Returns page"],
   ["turnstile_site_key", "Bot-check Site Key", "Public key from Cloudflare Turnstile"],
 ];
 
@@ -49,7 +53,11 @@ function Details({ ok, bad }: CB) {
       <form onSubmit={save} className="grid gap-4 sm:grid-cols-2">
         {FIELDS.map(([k, label, hint]) => (
           <Labeled key={k} label={label} hint={hint}>
-            <input value={v[k] ?? ""} onChange={(e) => setV({ ...v, [k]: e.target.value })} className={input} />
+            {LONG.has(k) ? (
+              <textarea rows={k === "return_policy" ? 6 : 2} value={v[k] ?? ""} onChange={(e) => setV({ ...v, [k]: e.target.value })} className={input} />
+            ) : (
+              <input value={v[k] ?? ""} onChange={(e) => setV({ ...v, [k]: e.target.value })} className={input} />
+            )}
           </Labeled>
         ))}
         <div className="sm:col-span-2"><button disabled={busy} className={btnPrimary}>{busy ? "Saving…" : "Save details"}</button></div>

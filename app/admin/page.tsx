@@ -21,7 +21,7 @@ export default function AdminOverview() {
   }, []);
 
   if (error) return <Notice kind="error">{error}</Notice>;
-  if (!s) return <p className="text-soil/60">Loading…</p>;
+  if (!s) return <p className="text-soil/75">Loading…</p>;
 
   const open = ["confirmed", "processing", "shipped"].reduce((n, k) => n + (s.counts[k] ?? 0), 0);
   const tiles: [string, string][] = [
@@ -38,7 +38,7 @@ export default function AdminOverview() {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
         {tiles.map(([label, value]) => (
           <div key={label} className="rounded border border-soil/10 bg-white/50 p-4">
-            <p className="text-sm text-soil/60">{label}</p>
+            <p className="text-sm text-soil/75">{label}</p>
             <p className="mt-1 text-2xl text-soil">{value}</p>
           </div>
         ))}
@@ -46,7 +46,7 @@ export default function AdminOverview() {
 
       <Card title="Orders waiting for confirmation">
         {s.awaiting.length === 0 ? (
-          <p className="text-soil/60 text-sm">Nothing waiting.</p>
+          <p className="text-soil/75 text-sm">Nothing waiting.</p>
         ) : (
           <ul className="divide-y divide-soil/10">
             {s.awaiting.map((o) => (
@@ -67,7 +67,7 @@ export default function AdminOverview() {
 
       <Card title="Running low">
         {s.lowStock.length === 0 ? (
-          <p className="text-soil/60 text-sm">All active products have enough stock.</p>
+          <p className="text-soil/75 text-sm">All active products have enough stock.</p>
         ) : (
           <ul className="divide-y divide-soil/10 text-sm">
             {s.lowStock.map((p) => (
@@ -81,7 +81,7 @@ export default function AdminOverview() {
           </ul>
         )}
       </Card>
-      <p className="text-xs text-soil/50">
+      <p className="text-xs text-soil/70">
         Status names: {Object.values(STATUS_LABEL).join(", ")}.
       </p>
     </div>

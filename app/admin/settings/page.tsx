@@ -39,7 +39,7 @@ function Details({ ok, bad }: CB) {
   const [v, setV] = useState<Record<string, string> | null>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => { api<{ settings: Record<string, string> }>("/api/admin/settings").then((r) => (r.ok ? setV(r.data.settings) : bad(r.error))); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!v) return <p className="text-soil/60">Loading…</p>;
+  if (!v) return <p className="text-soil/75">Loading…</p>;
   async function save(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
@@ -49,7 +49,7 @@ function Details({ ok, bad }: CB) {
   }
   return (
     <Card title="Contact and bank details">
-      <p className="mb-3 text-sm text-soil/60">Bank transfer is offered at checkout only when bank name, account title and account number are all filled in with real details. Leave a field empty to clear it.</p>
+      <p className="mb-3 text-sm text-soil/75">Bank transfer is offered at checkout only when bank name, account title and account number are all filled in with real details. Leave a field empty to clear it.</p>
       <form onSubmit={save} className="grid gap-4 sm:grid-cols-2">
         {FIELDS.map(([k, label, hint]) => (
           <Labeled key={k} label={label} hint={hint}>
@@ -72,14 +72,14 @@ function Zones({ ok, bad }: CB) {
   useEffect(() => { load(); }, [load]);
   return (
     <Card title="Delivery areas and fees">
-      <p className="mb-3 text-sm text-soil/60">Customers pick one of these at checkout. Prices here are what they are charged, so enter your real rates.</p>
-      {zones?.length === 0 && <p className="mb-3 text-sm text-soil/60">No delivery areas yet. Add one below.</p>}
+      <p className="mb-3 text-sm text-soil/75">Customers pick one of these at checkout. Prices here are what they are charged, so enter your real rates.</p>
+      {zones?.length === 0 && <p className="mb-3 text-sm text-soil/75">No delivery areas yet. Add one below.</p>}
       <ul className="space-y-3">
         {zones?.map((z) => <ZoneRow key={z.id} zone={z} ok={(t) => { ok(t); load(); }} bad={bad} />)}
       </ul>
       <div className="mt-5 border-t border-soil/10 pt-4">
         <p className="mb-2 text-sm text-soil/70">Add a delivery area</p>
-        <ZoneRow ok={(t) => { ok(t); load(); }} bad={bad} />
+        <ul><ZoneRow ok={(t) => { ok(t); load(); }} bad={bad} /></ul>
       </div>
     </Card>
   );
@@ -110,7 +110,7 @@ function ZoneRow({ zone, ok, bad }: { zone?: Zone } & CB) {
         <div className="flex flex-wrap items-center gap-4 sm:col-span-6">
           {zone && <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} /> Offer this area</label>}
           <button disabled={busy} className={zone ? btnPlain : btnPrimary}>{busy ? "Saving…" : zone ? "Save" : "Add area"}</button>
-          {zone && <span className="text-xs text-soil/50">Currently {money(zone.fee_pkr)}</span>}
+          {zone && <span className="text-xs text-soil/70">Currently {money(zone.fee_pkr)}</span>}
         </div>
       </form>
     </li>

@@ -42,8 +42,8 @@ export default function ProductsPage() {
           <ProductForm cats={cats} onDone={(t) => { setAdding(false); setMsg({ kind: "ok", text: t }); load(); }} onError={(t) => setMsg({ kind: "error", text: t })} />
         </Card>
       )}
-      {!products && !msg && <p className="text-soil/60">Loading…</p>}
-      {products && products.length === 0 && <p className="text-soil/60">No products yet.</p>}
+      {!products && !msg && <p className="text-soil/75">Loading…</p>}
+      {products && products.length === 0 && <p className="text-soil/75">No products yet.</p>}
       {products && products.length > 0 && (
         <ul className="divide-y divide-soil/10 rounded border border-soil/10 bg-white/50">
           {products.map((p) => {
@@ -53,12 +53,12 @@ export default function ProductsPage() {
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <p className="text-soil">{p.name} {!p.is_active && <span className="ml-1 rounded bg-soil/10 px-2 py-0.5 text-xs">Hidden</span>}</p>
-                    <p className="text-sm text-soil/60">{p.category ?? "No category"} · {money(p.price_pkr)}</p>
+                    <p className="text-sm text-soil/75">{p.category ?? "No category"} · {money(p.price_pkr)}</p>
                   </div>
                   <div className="flex items-center gap-4 text-sm">
                     <span className={available <= 0 ? "text-red-700" : p.low_stock ? "text-clay" : "text-soil/80"}>
                       {available <= 0 ? "Sold out" : `${available} available`}
-                      <span className="text-soil/50"> ({p.stock_on_hand} in stock, {p.stock_reserved} reserved)</span>
+                      <span className="text-soil/70"> ({p.stock_on_hand} in stock, {p.stock_reserved} reserved)</span>
                     </span>
                     <button className={btnPlain} onClick={() => { setOpenId(openId === p.id ? null : p.id); setAdding(false); }}>
                       {openId === p.id ? "Close" : "Edit"}

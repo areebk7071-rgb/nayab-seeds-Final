@@ -49,13 +49,13 @@ export default function OrdersPage() {
       </form>
 
       {error && <Notice kind="error">{error}</Notice>}
-      {!rows && !error && <p className="text-soil/60">Loading…</p>}
-      {rows && rows.length === 0 && <p className="text-soil/60">No orders match.</p>}
+      {!rows && !error && <p className="text-soil/75">Loading…</p>}
+      {rows && rows.length === 0 && <p className="text-soil/75">No orders match.</p>}
       {rows && rows.length > 0 && (
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Orders table">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-soil/50 border-b border-soil/10">
+              <tr className="text-left text-soil/70 border-b border-soil/10">
                 <th className="py-2 pr-4">Order</th><th className="py-2 pr-4">Customer</th>
                 <th className="py-2 pr-4">Total</th><th className="py-2 pr-4">Payment</th>
                 <th className="py-2 pr-4">Status</th><th className="py-2 pr-4">Placed</th>
@@ -65,9 +65,9 @@ export default function OrdersPage() {
               {rows.map((o) => (
                 <tr key={o.id} className="border-b border-soil/5 align-top">
                   <td className="py-3 pr-4"><Link href={`/admin/orders/${o.id}`} className="text-leaf underline">{o.order_number}</Link></td>
-                  <td className="py-3 pr-4">{o.customer_name}<br /><span className="text-soil/60">{o.phone} · {o.city}</span></td>
+                  <td className="py-3 pr-4">{o.customer_name}<br /><span className="text-soil/75">{o.phone} · {o.city}</span></td>
                   <td className="py-3 pr-4 whitespace-nowrap">{money(o.total_pkr)}</td>
-                  <td className="py-3 pr-4">{METHOD_LABEL[o.payment_method]}<br /><span className="text-soil/60">{PAYMENT_LABEL[o.payment_status]}</span></td>
+                  <td className="py-3 pr-4">{METHOD_LABEL[o.payment_method]}<br /><span className="text-soil/75">{PAYMENT_LABEL[o.payment_status]}</span></td>
                   <td className="py-3 pr-4">{STATUS_LABEL[o.status]}</td>
                   <td className="py-3 pr-4 whitespace-nowrap">{when(o.created_at)}</td>
                 </tr>

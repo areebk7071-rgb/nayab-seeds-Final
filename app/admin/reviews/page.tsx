@@ -37,12 +37,12 @@ export default function ReviewsPage() {
         </select>
       </label>
       {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
-      {!rows && <p className="text-soil/60">Loading…</p>}
-      {rows && rows.length === 0 && <p className="text-soil/60">No reviews here.</p>}
+      {!rows && <p className="text-soil/75">Loading…</p>}
+      {rows && rows.length === 0 && <p className="text-soil/75">No reviews here.</p>}
       <ul className="space-y-3">
         {rows?.map((r) => (
           <li key={r.id} className="rounded border border-soil/10 bg-white/50 p-4">
-            <p className="text-sm text-soil/60">{r.product_name} · {when(r.created_at)}</p>
+            <p className="text-sm text-soil/75">{r.product_name} · {when(r.created_at)}</p>
             <p className="mt-1"><span className="text-clay" role="img" aria-label={`${r.rating} out of 5`}>{"★".repeat(r.rating)}</span> <strong>{r.author_name}</strong></p>
             <p className="mt-1 whitespace-pre-line text-soil/80">{r.body}</p>
             <div className="mt-3 flex flex-wrap gap-2">

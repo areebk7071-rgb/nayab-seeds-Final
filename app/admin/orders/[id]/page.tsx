@@ -62,7 +62,7 @@ export default function OrderDetail() {
     else setMsg({ kind: "error", text: explain(r.error) });
   }
 
-  if (!d) return msg ? <Notice kind="error">{msg.text}</Notice> : <p className="text-soil/60">Loading…</p>;
+  if (!d) return msg ? <Notice kind="error">{msg.text}</Notice> : <p className="text-soil/75">Loading…</p>;
   const o = d.order as Record<string, string | number>;
   const status = String(o.status);
   const pay = String(o.payment_status);
@@ -79,7 +79,7 @@ export default function OrderDetail() {
 
       <Card title="Actions">
         {(NEXT[status] ?? []).length === 0 ? (
-          <p className="text-sm text-soil/60">No more status changes for this order.</p>
+          <p className="text-sm text-soil/75">No more status changes for this order.</p>
         ) : (
           <div className="space-y-3">
             <label className="block text-sm text-soil/70">

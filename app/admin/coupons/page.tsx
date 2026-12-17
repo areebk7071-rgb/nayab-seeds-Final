@@ -65,14 +65,14 @@ export default function CouponsPage() {
           <div className="sm:col-span-3"><button disabled={busy} className={btnPrimary}>{busy ? "Saving…" : "Create code"}</button></div>
         </form>
       </Card>
-      {rows && rows.length === 0 && <p className="text-soil/60">No codes yet.</p>}
+      {rows && rows.length === 0 && <p className="text-soil/75">No codes yet.</p>}
       {rows && rows.length > 0 && (
         <ul className="divide-y divide-soil/10 rounded border border-soil/10 bg-white/50">
           {rows.map((c) => (
             <li key={c.code} className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm">
               <div>
                 <p className="text-soil"><strong>{c.code}</strong> {!c.is_active && <span className="ml-1 rounded bg-soil/10 px-2 py-0.5 text-xs">Off</span>}</p>
-                <p className="text-soil/60">
+                <p className="text-soil/75">
                   {c.kind === "percent" ? `${c.value}% off` : `${money(c.value)} off`}
                   {c.min_subtotal_pkr > 0 && ` · orders from ${money(c.min_subtotal_pkr)}`}
                   {` · used ${c.used_count}${c.max_uses != null ? ` of ${c.max_uses}` : ""}`}
@@ -84,7 +84,7 @@ export default function CouponsPage() {
           ))}
         </ul>
       )}
-      <p className="text-xs text-soil/50">Codes are switched off, never deleted, so old orders keep their record. A cancelled or rejected order gives its use back.</p>
+      <p className="text-xs text-soil/70">Codes are switched off, never deleted, so old orders keep their record. A cancelled or rejected order gives its use back.</p>
     </div>
   );
 }

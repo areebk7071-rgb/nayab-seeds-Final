@@ -28,7 +28,7 @@ export function Labeled({ label, children, hint }: { label: string; children: Re
     <label className="block">
       <span className="block text-sm text-soil/70 mb-1">{label}</span>
       {children}
-      {hint && <span className="block text-xs text-soil/50 mt-1">{hint}</span>}
+      {hint && <span className="block text-xs text-soil/70 mt-1">{hint}</span>}
     </label>
   );
 }

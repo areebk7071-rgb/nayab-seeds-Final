@@ -13,7 +13,7 @@ const config: Config = {
         leaf: "#3F6C40",
         husk: "#C9A24B",
         cream: "#F7F2E7",
-        clay: "#A9612F",
+        clay: "#8F4F22",
       },
       fontFamily: {
         display: ["Georgia", "serif"],

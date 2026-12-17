@@ -1,8 +1,10 @@
+import type { Metadata } from "next";
 import CheckoutForm from "@/components/CheckoutForm";
 import { listCatalogZones } from "@/lib/server/catalog";
 import { getEnv } from "@/lib/server/context";
 import { getPublicSettings } from "@/lib/server/settings";
 
+export const metadata: Metadata = { title: "Checkout — Nayab Seeds", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 export default async function CheckoutPage() {

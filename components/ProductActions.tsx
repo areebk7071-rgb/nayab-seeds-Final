@@ -23,7 +23,7 @@ export default function ProductActions({ product }: { product: CartProduct }) {
     return (
       <button
         disabled
-        className="bg-soil/10 text-soil/50 px-6 py-3 rounded cursor-not-allowed"
+        className="bg-soil/10 text-soil/70 px-6 py-3 rounded cursor-not-allowed"
       >
         Sold out
       </button>
@@ -51,7 +51,7 @@ export default function ProductActions({ product }: { product: CartProduct }) {
         </button>
       </div>
       {maxedOut && (
-        <p className="mt-3 text-sm text-soil/60">
+        <p className="mt-3 text-sm text-soil/75">
           You have all {product.available} available in your cart.
         </p>
       )}

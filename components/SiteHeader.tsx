@@ -52,7 +52,7 @@ export default function SiteHeader() {
             name="q"
             placeholder="Search seeds"
             aria-label="Search seeds"
-            className="w-full bg-transparent px-3 py-2 text-sm outline-none placeholder:text-soil/50"
+            className="w-full bg-transparent px-3 py-2 text-sm outline-none placeholder:text-soil/70"
           />
           <button
             type="submit"

@@ -53,7 +53,7 @@ export default function TrackForm({ whatsappNumber }: { whatsappNumber: string }
 
       {order && (
         <section className="mt-8 rounded border border-soil/10 bg-white/50 p-5" aria-live="polite">
-          <p className="text-sm text-soil/60">{order.orderNumber}</p>
+          <p className="text-sm text-soil/75">{order.orderNumber}</p>
           <p className="mt-1 font-display text-2xl text-leaf">{STATUS_LABEL[order.status] ?? order.status}</p>
           <p className="text-sm text-soil/70">{METHOD_LABEL[order.paymentMethod]} · {PAYMENT_LABEL[order.paymentStatus]}</p>
           <ul className="mt-4 divide-y divide-soil/10 text-sm">

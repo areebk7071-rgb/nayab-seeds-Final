@@ -20,10 +20,10 @@ export default async function ShippingPage() {
       {zones.length === 0 ? (
         <Placeholder tag="[CONFIGURE_IN_ADMIN]" where="Admin → Shop settings → Delivery areas and fees" />
       ) : (
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Delivery fees and times">
           <table className="w-full text-left text-sm">
             <thead>
-              <tr className="border-b border-soil/10 text-soil/60">
+              <tr className="border-b border-soil/10 text-soil/75">
                 <th className="py-2 pr-4 font-normal">Delivery area</th>
                 <th className="py-2 pr-4 font-normal">Fee</th>
                 <th className="py-2 pr-4 font-normal">Free delivery</th>

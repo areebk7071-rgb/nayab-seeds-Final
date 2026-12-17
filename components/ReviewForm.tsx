@@ -68,7 +68,7 @@ export default function ReviewForm({ productId, turnstileSiteKey }: { productId:
               aria-checked={rating === n}
               aria-label={`${n} star${n > 1 ? "s" : ""}`}
               onClick={() => setRating(n)}
-              className={`text-2xl leading-none ${n <= rating ? "text-clay" : "text-soil/25"}`}
+              className={`text-2xl leading-none ${n <= rating ? "text-clay" : "text-soil/60"}`}
             >
               ★
             </button>
@@ -91,7 +91,7 @@ export default function ReviewForm({ productId, turnstileSiteKey }: { productId:
       <button disabled={busy || !token} className="rounded bg-leaf px-5 py-2 text-sm text-cream hover:bg-leaf/90 disabled:opacity-50">
         {busy ? "Sending…" : "Send review"}
       </button>
-      <p className="text-xs text-soil/50">Reviews are checked by us before they are shown.</p>
+      <p className="text-xs text-soil/70">Reviews are checked by us before they are shown.</p>
     </form>
   );
 }

@@ -1,7 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { listCatalog, type CatalogProduct } from "@/lib/server/catalog";
 import { getEnv } from "@/lib/server/context";
-import { whatsappLink } from "@/lib/site";
+import { jsonLd } from "@/lib/seo";
+import { site, whatsappLink } from "@/lib/site";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 // Always fetch fresh products so the shop never shows a stale, empty page.
 export const dynamic = "force-dynamic";
@@ -130,8 +134,36 @@ export default async function HomePage({
     return inCategory && matches;
   });
 
+  // Result pages start with an h1, so cards there are h2; otherwise h3 under "All seeds".
+  const CardTitle = filtering ? "h2" : "h3";
+
+  const orgData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        name: site.name,
+        url: site.url,
+        description: site.tagline,
+        areaServed: "PK",
+        sameAs: [site.instagramUrl, site.tiktokUrl],
+      },
+      {
+        "@type": "WebSite",
+        name: site.name,
+        url: site.url,
+        potentialAction: {
+          "@type": "SearchAction",
+          target: `${site.url}/?q={search_term_string}`,
+          "query-input": "required name=search_term_string",
+        },
+      },
+    ],
+  };
+
   return (
     <div>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(orgData) }} />
       {!filtering && (
         <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 md:py-20">
           <div>
@@ -180,7 +212,7 @@ export default async function HomePage({
                   className="group rounded border border-soil/10 bg-white/50 p-5 transition-colors hover:border-leaf hover:bg-white"
                 >
                   <p className="font-display text-xl text-leaf">{name}</p>
-                  <p className="mt-1 text-sm text-soil/60">
+                  <p className="mt-1 text-sm text-soil/75">
                     {count} {count === 1 ? "variety" : "varieties"}
                   </p>
                 </Link>
@@ -195,9 +227,11 @@ export default async function HomePage({
         className="mx-auto max-w-6xl scroll-mt-28 px-4 py-12 sm:px-6"
       >
         <div className="mb-6 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="font-display text-2xl text-soil">
-            {filtering ? "Results" : "All seeds"}
-          </h2>
+          {filtering ? (
+            <h1 className="font-display text-2xl text-soil">Results</h1>
+          ) : (
+            <h2 className="font-display text-2xl text-soil">All seeds</h2>
+          )}
           {filtering && (
             <p className="text-sm text-soil/70">
               {q && <span>Showing “{q}”. </span>}
@@ -239,11 +273,11 @@ export default async function HomePage({
                     />
                   )}
                 </div>
-                <h3 className="font-medium text-soil">{product.name}</h3>
+                <CardTitle className="font-medium text-soil">{product.name}</CardTitle>
                 <p className="text-clay">
                   Rs {product.price.toLocaleString("en-PK")}
                   {!product.inStock && (
-                    <span className="ml-2 text-sm text-soil/50">Sold out</span>
+                    <span className="ml-2 text-sm text-soil/70">Sold out</span>
                   )}
                 </p>
               </Link>

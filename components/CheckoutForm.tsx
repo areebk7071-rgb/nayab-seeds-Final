@@ -173,7 +173,7 @@ export default function CheckoutForm({
   if (lines.length === 0) {
     return (
       <div className="px-6 py-10 max-w-2xl mx-auto">
-        <p className="text-soil/60">Your cart is empty.</p>
+        <p className="text-soil/75">Your cart is empty.</p>
       </div>
     );
   }
@@ -190,14 +190,14 @@ export default function CheckoutForm({
           >
             <div>
               <p className="text-soil">{line.product.name}</p>
-              <p className="text-soil/50 text-sm">Qty: {line.quantity}</p>
+              <p className="text-soil/70 text-sm">Qty: {line.quantity}</p>
             </div>
             <div className="flex items-center gap-4">
               <p className="text-clay">{money(line.product.price * line.quantity)}</p>
               <button
                 type="button"
                 onClick={() => removeFromCart(line.product.id)}
-                className="text-soil/40 text-sm hover:text-soil"
+                className="text-soil/70 text-sm hover:text-soil"
               >
                 Remove
               </button>
@@ -222,7 +222,7 @@ export default function CheckoutForm({
           <span>Total</span>
           <span>{shipping === null ? money(subtotal - discount) + " + delivery" : money(subtotal - discount + shipping)}</span>
         </div>
-        <p className="text-xs text-soil/50">We confirm the final amount when your order is placed.</p>
+        <p className="text-xs text-soil/70">We confirm the final amount when your order is placed.</p>
 
         <div className="pt-2">
           <label htmlFor="co-coupon" className={label}>Discount code (optional)</label>
@@ -295,7 +295,7 @@ export default function CheckoutForm({
             ))}
           </select>
           {zone && (zone.freeOver != null || zone.estimate) && (
-            <p className="mt-1 text-xs text-soil/60">
+            <p className="mt-1 text-xs text-soil/75">
               {zone.freeOver != null && <>Free delivery on orders of {money(zone.freeOver)} or more. </>}
               {zone.estimate && <>Delivery time: {zone.estimate}.</>}
             </p>
@@ -339,7 +339,7 @@ export default function CheckoutForm({
         >
           {submitting ? "Placing order…" : "Place order"}
         </button>
-        <p className="text-xs text-soil/50 text-center">
+        <p className="text-xs text-soil/70 text-center">
           We confirm every order by WhatsApp or phone before it ships.
         </p>
       </form>

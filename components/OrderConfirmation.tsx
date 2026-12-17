@@ -40,7 +40,7 @@ export default function OrderConfirmation({
         <>
           <p className="text-soil/80">Your order number is</p>
           <p className="font-display text-3xl text-leaf my-2 select-all">{orderNumber}</p>
-          <p className="text-sm text-soil/60 mb-6">Keep this number. You can use it with your phone number to ask about your order.</p>
+          <p className="text-sm text-soil/75 mb-6">Keep this number. You can use it with your phone number to ask about your order.</p>
         </>
       ) : (
         <p className="text-soil/70 mb-6">Thank you. We&apos;ve received your order.</p>

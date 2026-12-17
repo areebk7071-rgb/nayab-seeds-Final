@@ -1,50 +1,37 @@
 # Nayab Seeds
 
-A storefront + admin order dashboard, built with Next.js and Supabase.
+Online store for rare and heirloom seeds in Pakistan. Next.js 15 on Cloudflare Workers, with Cloudflare D1 (SQLite) as the database.
 
-## What's included
+- Customers browse, check out as guests (cash on delivery or bank transfer), track orders, and leave reviews.
+- The owner confirms every order by hand in `/admin`. Stock is reserved when an order is placed and deducted when it is confirmed.
+- Prices, discounts, stock and order status are enforced by the database itself, so a bug or a forged request in the web code cannot oversell or change a price.
 
-- **Storefront** (`/`) — product listing pulled from Supabase
-- **Product page** (`/product/[id]`) — detail view with add-to-cart
-- **Checkout** (`/checkout`) — collects customer info, writes an order to Supabase
-- **Admin dashboard** (`/admin`) — protected orders view, update order status
-- **Admin login** (`/admin/login`) — Supabase Auth sign-in
+## Documents
 
-## Setup
+| File | What it covers |
+|---|---|
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How the pieces fit together and why |
+| [docs/DATABASE.md](docs/DATABASE.md) | Tables, rules enforced by the database, migrations |
+| [docs/OPERATIONS.md](docs/OPERATIONS.md) | Daily running: orders, stock, coupons, reviews, settings |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | First-time setup, deploying, secrets, migrations |
+| [docs/GO_LIVE_CHECKLIST.md](docs/GO_LIVE_CHECKLIST.md) | Everything to finish before moving nayabseeds.com |
+| [docs/PHASE1.md](docs/PHASE1.md) | Early design notes (history) |
 
-1. **Create a Supabase project** at supabase.com (free tier is fine).
-2. **Run the schema** — open the SQL Editor in your Supabase project and run
-   the `nayab-seeds-schema.sql` file shared earlier in this conversation.
-3. **Create your admin login** — in Supabase, go to Authentication → Users →
-   Add user, and create yourself an account with email + password. This is
-   what you'll use to log into `/admin`.
-4. **Add products** — in Supabase's Table Editor, add a few rows to the
-   `products` table so the storefront has something to show.
-5. **Install dependencies**:
-   ```
-   npm install
-   ```
-6. **Set environment variables** — copy `.env.local.example` to `.env.local`
-   and fill in your Supabase URL and anon key (found in Project Settings → API).
-7. **Run locally**:
-   ```
-   npm run dev
-   ```
-   Visit http://localhost:3000 for the storefront and
-   http://localhost:3000/admin/login for the dashboard.
+## Commands
 
-## Deploying
+```
+npm install
+npm test                 # all server tests on a local D1 built from the real migrations
+npx tsc --noEmit         # type check
+npm run preview          # build and run locally on the Workers runtime
+npm run deploy           # build and deploy to Cloudflare
+```
 
-1. Push this project to a GitHub repository.
-2. Go to vercel.com, import the repository.
-3. Add the same two environment variables from `.env.local` in Vercel's
-   project settings.
-4. Deploy — Vercel gives you a live URL immediately, and redeploys
-   automatically on every push to GitHub.
-5. Attach your own domain under Vercel's Domains settings once you're ready.
+`npm test` wipes `.wrangler/state` (the local database). Stop any local preview first.
 
-## Not included yet (next steps)
+## Rules this project follows
 
-- JazzCash/Easypaisa payment integration (currently Cash on Delivery only)
-- WhatsApp/email notification when a new order comes in
-- Product image upload UI (use Supabase Storage + Table Editor for now)
+- No secret is ever in the browser code or committed to Git. Secrets are set with `wrangler secret put`.
+- Prices, shipping, discounts and stock are checked on the server and by the database, never trusted from the browser.
+- No real payments or real customer orders in automated tests.
+- Unknown business details stay as visible placeholders (for example `[BANK_DETAILS]`) until the owner enters them in `/admin/settings`.

@@ -151,7 +151,13 @@ export default function CheckoutForm({
         try {
           sessionStorage.setItem(
             "ns_last_order",
-            JSON.stringify({ orderNumber: data.orderNumber, totalPkr: data.totalPkr, paymentMethod: payment })
+            JSON.stringify({
+              orderNumber: data.orderNumber,
+              totalPkr: data.totalPkr,
+              paymentMethod: payment,
+              items: lines.map((l) => ({ name: l.product.name, quantity: l.quantity })),
+              customer: { name, phone, address, city, area: zone?.name },
+            })
           );
         } catch {
           /* private mode: the confirmation page still shows the order number */
@@ -340,7 +346,7 @@ export default function CheckoutForm({
           {submitting ? "Placing order…" : "Place order"}
         </button>
         <p className="text-xs text-soil/70 text-center">
-          We confirm every order by WhatsApp or phone before it ships.
+          After you place your order, you can send it to us on WhatsApp. We confirm every order by WhatsApp or phone before it ships.
         </p>
       </form>
     </div>

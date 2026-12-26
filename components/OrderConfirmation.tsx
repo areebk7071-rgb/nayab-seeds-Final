@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { parseSaved, whatsappUrl, type WaOrder } from "@/lib/whatsapp";
 
-type Saved = { orderNumber: string; totalPkr: number; paymentMethod: "cod" | "bank_transfer" };
+type Saved = WaOrder;
 type Bank = { name: string; accountTitle: string; accountNumber: string; instructions: string | null };
 
 const money = (n: number) => `Rs ${n.toLocaleString("en-PK")}`;
@@ -22,16 +23,14 @@ export default function OrderConfirmation({
   const [saved, setSaved] = useState<Saved | null>(null);
   useEffect(() => {
     try {
-      const s = JSON.parse(sessionStorage.getItem("ns_last_order") ?? "null") as Saved | null;
+      const s = parseSaved(sessionStorage.getItem("ns_last_order"));
       if (s && s.orderNumber === orderNumber) setSaved(s);
     } catch {
       /* not available: we just show the order number */
     }
   }, [orderNumber]);
 
-  const wa = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
-    orderNumber ? `Hi Nayab Seeds, my order number is ${orderNumber}.` : "Hi Nayab Seeds"
-  )}`;
+  const wa = whatsappUrl(whatsappNumber, saved, orderNumber);
 
   return (
     <div className="px-6 py-16 max-w-xl mx-auto">
@@ -64,12 +63,15 @@ export default function OrderConfirmation({
         </div>
       )}
 
+      <p className="text-soil/80 mb-2">
+        <strong>Your order is saved.</strong> Tap the green button to send the details to us on WhatsApp. It helps us confirm faster.
+      </p>
       <p className="text-soil/70 mb-6">
         We&apos;ll confirm your order on WhatsApp or by phone before it ships.
       </p>
       <div className="flex flex-wrap gap-3">
         <a href={wa} target="_blank" rel="noopener noreferrer" className="rounded bg-leaf px-6 py-3 text-cream hover:bg-leaf/90">
-          Message us on WhatsApp
+          Send this order on WhatsApp
         </a>
         <Link href="/" className="rounded border border-soil/25 px-6 py-3 text-soil hover:bg-soil/5">
           Back to the shop

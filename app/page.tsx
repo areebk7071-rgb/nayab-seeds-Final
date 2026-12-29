@@ -261,9 +261,9 @@ export default async function HomePage({
               <Link
                 key={product.id}
                 href={`/product/${product.id}`}
-                className="group"
+                className="glass-card group block"
               >
-                <div className="mb-3 aspect-square overflow-hidden rounded border border-soil/10 bg-cream">
+                <div className="mb-3 aspect-square overflow-hidden rounded-[10px] border border-white/60 bg-cream/70">
                   {product.imageUrl && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img

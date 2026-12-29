@@ -3,8 +3,57 @@
 @tailwind utilities;
 
 body {
-  background-color: #f7f2e7;
   color: #2e2318;
+  background-color: #f7f2e7;
+  /* Soft green and gold glows behind the page, so the glass boxes have colour to frost. */
+  background-image:
+    radial-gradient(700px 420px at 6% 30%, rgba(63, 108, 64, 0.42), transparent 65%),
+    radial-gradient(620px 420px at 96% 22%, rgba(201, 162, 75, 0.5), transparent 65%),
+    radial-gradient(640px 420px at 50% 78%, rgba(63, 108, 64, 0.3), transparent 65%),
+    radial-gradient(520px 360px at 88% 92%, rgba(201, 162, 75, 0.4), transparent 65%);
+  background-attachment: fixed;
+}
+
+/* Glass product boxes: frosted see-through panel, bright rim, shine across the top. */
+.glass-card {
+  position: relative;
+  overflow: hidden;
+  padding: 10px 10px 12px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.12));
+  -webkit-backdrop-filter: blur(22px) saturate(1.8);
+  backdrop-filter: blur(22px) saturate(1.8);
+  box-shadow:
+    0 14px 34px rgba(46, 35, 24, 0.16),
+    0 0 0 1px rgba(63, 108, 64, 0.12),
+    inset 0 2px 0 rgba(255, 255, 255, 1),
+    inset 0 -14px 24px rgba(255, 255, 255, 0.25);
+}
+.glass-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(118deg, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0.05) 42%),
+    radial-gradient(120px 60px at 85% 8%, rgba(255, 255, 255, 0.55), transparent 70%);
+}
+.glass-card > * { position: relative; }
+@media (prefers-reduced-motion: no-preference) {
+  .glass-card { transition: transform 0.25s ease, box-shadow 0.25s ease; }
+  .glass-card:hover {
+    transform: translateY(-3px);
+    box-shadow:
+      0 20px 40px rgba(46, 35, 24, 0.2),
+      0 0 0 1px rgba(63, 108, 64, 0.18),
+      inset 0 2px 0 rgba(255, 255, 255, 1),
+      inset 0 -14px 24px rgba(255, 255, 255, 0.25);
+  }
+}
+/* Browsers without blur support get a plain, slightly more solid panel. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-card { background: rgba(255, 255, 255, 0.82); }
 }
 
 /* Visible keyboard focus everywhere */

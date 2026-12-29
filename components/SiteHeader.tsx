@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useCart } from "@/context/CartContext";
 import { site } from "@/lib/site";
 
-export default function SiteHeader() {
+export default function SiteHeader({ logoSrc }: { logoSrc?: string | null }) {
   const { lines } = useCart();
   const count = lines.reduce((sum, line) => sum + line.quantity, 0);
 
@@ -33,7 +33,7 @@ export default function SiteHeader() {
             // eslint-disable-next-line @next/next/no-img-element
             <img
               ref={logoRef}
-              src={site.logoSrc}
+              src={logoSrc ?? site.logoSrc}
               alt={site.name}
               onError={() => setLogoFailed(true)}
               className="h-10 w-auto sm:h-12"

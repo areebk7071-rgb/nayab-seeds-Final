@@ -1,6 +1,7 @@
 import type { D1Database } from "./d1";
 import type { Admin } from "./access";
-import { cleanMultiline, cleanText, validEmail } from "./validate";
+import { cleanMultiline, cleanText, httpsUrl, validEmail } from "./validate";
+import { imageRef } from "./images";
 
 // Shop details the owner edits without a redeploy. Only these keys exist.
 // Everything in here is shown to customers, so nothing secret belongs here
@@ -15,6 +16,7 @@ export const SETTING_KEYS = [
   "business_email",
   "business_address",
   "return_policy",
+  "logo_url",
 ] as const;
 export type SettingKey = (typeof SETTING_KEYS)[number];
 
@@ -77,6 +79,7 @@ function clean(key: SettingKey, v: string): string | null {
     case "business_email": return validEmail(v);
     case "business_address": return cleanMultiline(v, 300);
     case "return_policy": return cleanMultiline(v, 3000);
+    case "logo_url": return imageRef(v, httpsUrl);
     default: return cleanText(v, 100);
   }
 }
@@ -111,4 +114,11 @@ export async function updateSettings(
   );
   await db.batch(stmts);
   return { ok: true, changed };
+}
+
+// The logo shown in the header: the owner's upload (or https link) if one is
+// set, otherwise null and the page falls back to the built-in logo file.
+export async function getLogoUrl(db: D1Database): Promise<string | null> {
+  const r = await db.prepare("SELECT value FROM site_settings WHERE key = 'logo_url'").first<{ value: string }>();
+  return r ? imageRef(r.value, httpsUrl) : null;
 }

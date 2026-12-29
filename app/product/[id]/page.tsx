@@ -44,7 +44,7 @@ export default async function ProductPage({
     "@type": "Product",
     name: product.name,
     ...(product.description ? { description: product.description } : {}),
-    ...(product.imageUrl ? { image: product.imageUrl } : {}),
+    ...(product.imageUrl ? { image: new URL(product.imageUrl, site.url).toString() } : {}),
     sku: product.id,
     brand: { "@type": "Brand", name: site.name },
     offers: {

@@ -22,6 +22,12 @@
       "migrations_dir": "migrations"
     }
   ],
+  "r2_buckets": [
+    {
+      "binding": "IMAGES",
+      "bucket_name": "nayab-seeds-images"
+    }
+  ],
   "observability": {
     "enabled": true
   }

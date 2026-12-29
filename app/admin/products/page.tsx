@@ -1,5 +1,6 @@
 "use client";
 
+import ImageUpload from "@/components/admin/ImageUpload";
 import { useCallback, useEffect, useState } from "react";
 import { api, explain, money } from "@/lib/adminUi";
 import { btnPlain, btnPrimary, Card, input, Labeled, Notice } from "@/components/admin/ui";
@@ -116,7 +117,8 @@ function ProductForm({ product, cats, onDone, onError }: { product?: P; cats: Ca
           {cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
       </Labeled>
-      <Labeled label="Image link" hint="Starts with https://"><input value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} className={input} /></Labeled>
+      <ImageUpload value={imageUrl} onChange={setImageUrl} label="Product photo" />
+      <Labeled label="Or paste an image link" hint="Starts with https://. Uploading a photo is easier."><input value={imageUrl.startsWith("/img/") ? "" : imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder={imageUrl.startsWith("/img/") ? "Using the uploaded photo" : ""} className={input} /></Labeled>
       <div className="sm:col-span-2">
         <Labeled label="Description"><textarea rows={3} value={description} maxLength={5000} onChange={(e) => setDescription(e.target.value)} className={input} /></Labeled>
       </div>

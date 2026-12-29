@@ -1,6 +1,7 @@
 import type { D1Database } from "./d1";
 import type { Admin } from "./access";
 import { cleanMultiline, cleanText, httpsUrl, intInRange } from "./validate";
+import { imageRef } from "./images";
 
 export type Res<T = object> = ({ ok: true } & T) | { ok: false; error: string };
 
@@ -27,7 +28,7 @@ export async function createProduct(db: D1Database, admin: Admin, p: NewProduct)
   if (price === null) return { ok: false, error: "invalid_price" };
   const description = p.description ? cleanMultiline(p.description, 5000) : null;
   if (p.description && !description) return { ok: false, error: "invalid_description" };
-  const image = p.imageUrl ? httpsUrl(p.imageUrl) : null;
+  const image = p.imageUrl ? imageRef(p.imageUrl, httpsUrl) : null;
   if (p.imageUrl && !image) return { ok: false, error: "invalid_image_url" };
   const stock = p.stock === undefined ? 0 : intInRange(p.stock, 0, 1_000_000);
   if (stock === null) return { ok: false, error: "invalid_stock" };
@@ -80,7 +81,7 @@ export async function updateProduct(db: D1Database, admin: Admin, id: string, p:
   if (p.price !== undefined) { newPrice = intInRange(p.price, 0, MAX_PRICE); if (newPrice === null) return { ok: false, error: "invalid_price" }; add("price_pkr", newPrice, "price"); }
   if (p.imageUrl !== undefined) {
     if (p.imageUrl === null || p.imageUrl === "") add("image_url", null, "image");
-    else { const v = httpsUrl(p.imageUrl); if (!v) return { ok: false, error: "invalid_image_url" }; add("image_url", v, "image"); }
+    else { const v = imageRef(p.imageUrl, httpsUrl); if (!v) return { ok: false, error: "invalid_image_url" }; add("image_url", v, "image"); }
   }
   if (p.isActive !== undefined) { if (typeof p.isActive !== "boolean") return { ok: false, error: "invalid_active" }; add("is_active", p.isActive ? 1 : 0, p.isActive ? "activated" : "deactivated"); }
   if (p.lowStockThreshold !== undefined) { const v = intInRange(p.lowStockThreshold, 0, 100000); if (v === null) return { ok: false, error: "invalid_threshold" }; add("low_stock_threshold", v, "low-stock threshold"); }

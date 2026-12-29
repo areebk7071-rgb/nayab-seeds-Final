@@ -6,6 +6,11 @@ import AnnouncementBar from "@/components/AnnouncementBar";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import { isPublicHost, site } from "@/lib/site";
+import { getEnv } from "@/lib/server/context";
+import { getLogoUrl } from "@/lib/server/settings";
+
+// Every page reads the owner's logo from the database, so nothing is built ahead of time.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   const indexable = isPublicHost((await headers()).get("host"));
@@ -19,11 +24,19 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  // The owner's uploaded logo, if there is one. A database hiccup must never
+  // take the whole site down, so any failure just means the default logo.
+  let logo: string | null = null;
+  try {
+    logo = await getLogoUrl(getEnv().DB);
+  } catch {
+    logo = null;
+  }
   return (
     <html lang="en">
       <body className="font-body min-h-screen flex flex-col">
@@ -35,7 +48,7 @@ export default function RootLayout({
         </a>
         <CartProvider>
           <AnnouncementBar />
-          <SiteHeader />
+          <SiteHeader logoSrc={logo} />
           <main id="main" tabIndex={-1} className="flex-1 outline-none">{children}</main>
           <SiteFooter />
         </CartProvider>

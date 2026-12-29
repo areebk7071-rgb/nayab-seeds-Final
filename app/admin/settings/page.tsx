@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { api, explain, money } from "@/lib/adminUi";
+import ImageUpload from "@/components/admin/ImageUpload";
 import { btnPlain, btnPrimary, Card, input, Labeled, Notice } from "@/components/admin/ui";
 
 type Zone = { id: string; name: string; fee_pkr: number; free_shipping_over_pkr: number | null; delivery_estimate: string | null; is_active: number };
@@ -27,6 +28,7 @@ export default function SettingsPage() {
     <div className="space-y-6">
       <h1 className="font-display text-3xl text-soil">Shop settings</h1>
       {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
+      <Logo ok={ok} bad={bad} />
       <Details ok={ok} bad={bad} />
       <Zones ok={ok} bad={bad} />
       <Categories ok={ok} bad={bad} />
@@ -34,6 +36,22 @@ export default function SettingsPage() {
   );
 }
 type CB = { ok: (t: string) => void; bad: (c: string) => void };
+
+function Logo({ ok, bad }: CB) {
+  const [logo, setLogo] = useState<string | null>(null);
+  useEffect(() => { api<{ settings: Record<string, string> }>("/api/admin/settings").then((r) => (r.ok ? setLogo(r.data.settings.logo_url ?? "") : bad(r.error))); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  if (logo === null) return null;
+  async function change(url: string) {
+    const r = await api("/api/admin/settings", { method: "PATCH", body: { logo_url: url } });
+    if (r.ok) { setLogo(url); ok(url ? "Logo saved. It now shows in the shop header." : "Logo removed. The shop name is shown instead."); } else bad(r.error);
+  }
+  return (
+    <Card title="Logo">
+      <p className="mb-3 text-sm text-soil/75">Shown at the top left of every page. A wide logo with a transparent background (PNG) looks best. It is saved as soon as the upload finishes.</p>
+      <ImageUpload value={logo} onChange={change} maxSide={600} label="Shop logo" />
+    </Card>
+  );
+}
 
 function Details({ ok, bad }: CB) {
   const [v, setV] = useState<Record<string, string> | null>(null);
@@ -43,7 +61,8 @@ function Details({ ok, bad }: CB) {
   async function save(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
-    const r = await api("/api/admin/settings", { method: "PATCH", body: v });
+    // Only the fields on this form: the logo is saved separately.
+    const r = await api("/api/admin/settings", { method: "PATCH", body: Object.fromEntries(FIELDS.map(([k]) => [k, (v ?? {})[k] ?? ""])) });
     setBusy(false);
     r.ok ? ok("Shop details saved.") : bad(r.error);
   }

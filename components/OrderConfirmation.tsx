@@ -7,6 +7,7 @@ import { parseSaved, whatsappUrl, type WaOrder } from "@/lib/whatsapp";
 type Saved = WaOrder;
 type Bank = { name: string; accountTitle: string; accountNumber: string; instructions: string | null };
 
+const AUTO_SECONDS = 4;
 const money = (n: number) => `Rs ${n.toLocaleString("en-PK")}`;
 
 export default function OrderConfirmation({
@@ -31,6 +32,30 @@ export default function OrderConfirmation({
   }, [orderNumber]);
 
   const wa = whatsappUrl(whatsappNumber, saved, orderNumber);
+
+  // Cash-on-delivery orders open WhatsApp by themselves a few seconds after the
+  // order is saved, so the customer does not need another tap on this page.
+  // (They still press Send inside WhatsApp: no website can send for them.)
+  // Bank-transfer customers first need to read the account details, so they
+  // keep the button instead. It runs once per order, so Back never loops.
+  const [count, setCount] = useState<number | null>(null);
+  useEffect(() => {
+    if (!saved || saved.paymentMethod !== "cod" || !orderNumber) return;
+    try {
+      const flag = `ns_wa_auto_${orderNumber}`;
+      if (sessionStorage.getItem(flag)) return;
+      sessionStorage.setItem(flag, "1");
+      setCount(AUTO_SECONDS);
+    } catch {
+      /* no storage: no automatic opening, the button still works */
+    }
+  }, [saved, orderNumber]);
+  useEffect(() => {
+    if (count === null) return;
+    if (count <= 0) { window.location.assign(wa); return; }
+    const id = setTimeout(() => setCount((c) => (c === null ? null : c - 1)), 1000);
+    return () => clearTimeout(id);
+  }, [count, wa]);
 
   return (
     <div className="px-6 py-16 max-w-xl mx-auto">
@@ -63,14 +88,24 @@ export default function OrderConfirmation({
         </div>
       )}
 
-      <p className="text-soil/80 mb-2">
-        <strong>Your order is saved.</strong> Tap the green button to send the details to us on WhatsApp. It helps us confirm faster.
-      </p>
+      {count !== null && count > 0 ? (
+        <div role="status" aria-live="polite" className="mb-4 rounded border border-leaf/30 bg-leaf/5 p-4 text-soil">
+          <p className="mb-1"><strong>Your order is saved.</strong> Opening WhatsApp in {count}…</p>
+          <p className="text-sm text-soil/75">Your order details are already typed in. Just press Send in WhatsApp.</p>
+          <button type="button" onClick={() => setCount(null)} className="mt-2 text-sm underline underline-offset-2 text-soil/80">
+            Stay on this page
+          </button>
+        </div>
+      ) : (
+        <p className="text-soil/80 mb-2">
+          <strong>Your order is saved.</strong> Tap the green button to send the details to us on WhatsApp. It helps us confirm faster.
+        </p>
+      )}
       <p className="text-soil/70 mb-6">
         We&apos;ll confirm your order on WhatsApp or by phone before it ships.
       </p>
       <div className="flex flex-wrap gap-3">
-        <a href={wa} target="_blank" rel="noopener noreferrer" className="rounded bg-leaf px-6 py-3 text-cream hover:bg-leaf/90">
+        <a href={wa} target="_blank" rel="noopener noreferrer" onClick={() => setCount(null)} className="rounded bg-leaf px-6 py-3 text-cream hover:bg-leaf/90">
           Send this order on WhatsApp
         </a>
         <Link href="/" className="rounded border border-soil/25 px-6 py-3 text-soil hover:bg-soil/5">

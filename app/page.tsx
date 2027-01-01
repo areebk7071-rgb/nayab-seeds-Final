@@ -209,7 +209,7 @@ export default async function HomePage({
                 <Link
                   key={name}
                   href={`/?category=${encodeURIComponent(name)}#shop`}
-                  className="group rounded border border-soil/10 bg-white/50 p-5 transition-colors hover:border-leaf hover:bg-white"
+                  className="glass-card group block !p-5"
                 >
                   <p className="font-display text-xl text-leaf">{name}</p>
                   <p className="mt-1 text-sm text-soil/75">

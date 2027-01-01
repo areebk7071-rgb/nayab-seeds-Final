@@ -29,6 +29,7 @@ export default function SettingsPage() {
       <h1 className="font-display text-3xl text-soil">Shop settings</h1>
       {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
       <Logo ok={ok} bad={bad} />
+      <Alerts ok={ok} bad={bad} />
       <Details ok={ok} bad={bad} />
       <Zones ok={ok} bad={bad} />
       <Categories ok={ok} bad={bad} />
@@ -36,6 +37,36 @@ export default function SettingsPage() {
   );
 }
 type CB = { ok: (t: string) => void; bad: (c: string) => void };
+
+function Alerts({ ok, bad }: CB) {
+  const [configured, setConfigured] = useState<boolean | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { api<{ configured: boolean }>("/api/admin/alerts").then((r) => (r.ok ? setConfigured(r.data.configured) : bad(r.error))); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  if (configured === null) return null;
+  async function test() {
+    setBusy(true);
+    const r = await api("/api/admin/alerts", { method: "POST", body: {} });
+    setBusy(false);
+    if (r.ok) ok("Test alert sent. Check Telegram on your phone."); else bad(r.error);
+  }
+  return (
+    <Card title="Order alerts on your phone">
+      <p className="mb-3 text-sm text-soil/75">
+        {configured
+          ? "Alerts are switched on. You get a Telegram message for every new order (order number, items, total and city only; never the customer's name, phone or address)."
+          : "Not set up yet. Once set up, you get a Telegram message for every new order."}
+      </p>
+      <button type="button" className={btnPlain} disabled={busy} onClick={test}>{busy ? "Sending…" : "Send a test alert"}</button>
+      {!configured && (
+        <ol className="mt-4 list-decimal space-y-1 pl-5 text-sm text-soil/80">
+          <li>In Telegram, open <strong>@BotFather</strong>, send <code>/newbot</code>, and follow the questions. It gives you a token.</li>
+          <li>Open your new bot and press <strong>Start</strong>.</li>
+          <li>Ask Claude for the remaining steps. The token is a secret and goes only into your own computer, never into chat.</li>
+        </ol>
+      )}
+    </Card>
+  );
+}
 
 function Logo({ ok, bad }: CB) {
   const [logo, setLogo] = useState<string | null>(null);
